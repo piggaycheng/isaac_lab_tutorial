@@ -12,72 +12,144 @@ from isaacsim import SimulationApp
 simulation_app = SimulationApp({"headless": False})
 
 import carb
+import carb.input
 import numpy as np
 import omni.appwindow  # Contains handle to keyboard
 from isaacsim.core.api import World
-from isaacsim.core.utils.prims import define_prim, get_prim_at_path
+from isaacsim.core.utils.prims import define_prim
 from isaacsim.storage.native import get_assets_root_path
 
 from isaac_lab_tutorial.policies.x30 import X30FlatTerrainPolicy
 
-first_step = True
-reset_needed = False
 
-# initialize robot on first step, run robot advance
-def on_physics_step(step_size) -> None:
-    global first_step
-    global reset_needed
-    if first_step:
-        x30.initialize()
-        first_step = False
-    elif reset_needed:
-        my_world.reset(True)
-        reset_needed = False
-        first_step = True
-    else:
-        x30.forward(step_size, base_command)
+class X30_runner(object):
+    def __init__(self, physics_dt, render_dt) -> None:
+        """
+        creates the simulation world with preset physics_dt and render_dt and creates an X30 robot inside the warehouse
+
+        Argument:
+        physics_dt {float} -- Physics downtime of the scene.
+        render_dt {float} -- Render downtime of the scene.
+
+        """
+        self._world = World(stage_units_in_meters=1.0, physics_dt=physics_dt, rendering_dt=render_dt)
+
+        assets_root_path = get_assets_root_path()
+        if assets_root_path is None:
+            carb.log_error("Could not find Isaac Sim assets folder")
+            return
+
+        # spawn ground scene
+        prim = define_prim("/World/Ground", "Xform")
+        asset_path = assets_root_path + "/Isaac/Environments/Grid/default_environment.usd"
+        prim.GetReferences().AddReference(asset_path)
+
+        self._x30 = X30FlatTerrainPolicy(
+            prim_path="/World/X30",
+            name="X30",
+            position=np.array([0, 0, 0.8]),
+        )
+
+        self._base_command = np.zeros(3)
+
+        # bindings for keyboard to command
+        self._input_keyboard_mapping = {
+            # forward command
+            "NUMPAD_8": [1.0, 0.0, 0.0],
+            "UP": [1.0, 0.0, 0.0],
+            # back command
+            "NUMPAD_2": [-1.0, 0.0, 0.0],
+            "DOWN": [-1.0, 0.0, 0.0],
+            # left command
+            "NUMPAD_6": [0.0, -1.0, 0.0],
+            "RIGHT": [0.0, -1.0, 0.0],
+            # right command
+            "NUMPAD_4": [0.0, 1.0, 0.0],
+            "LEFT": [0.0, 1.0, 0.0],
+            # yaw command (positive)
+            "NUMPAD_7": [0.0, 0.0, 1.0],
+            "N": [0.0, 0.0, 1.0],
+            # yaw command (negative)
+            "NUMPAD_9": [0.0, 0.0, -1.0],
+            "M": [0.0, 0.0, -1.0],
+        }
+        self.needs_reset = False
+        self.first_step = True
+
+    def setup(self) -> None:
+        """
+        Set up keyboard listener and add physics callback
+
+        """
+        self._appwindow = omni.appwindow.get_default_app_window()
+        self._input = carb.input.acquire_input_interface()
+        self._keyboard = self._appwindow.get_keyboard()
+        self._sub_keyboard = self._input.subscribe_to_keyboard_events(self._keyboard, self._sub_keyboard_event)
+        self._world.add_physics_callback("x30_forward", callback_fn=self.on_physics_step)
+
+    def on_physics_step(self, step_size) -> None:
+        """
+        Physics call back, initialize robot (first frame) and call controller forward function to compute and apply joint torque
+
+        """
+        if self.first_step:
+            self._x30.initialize()
+            self.first_step = False
+        elif self.needs_reset:
+            self._world.reset(True)
+            self.needs_reset = False
+            self.first_step = True
+        else:
+            self._x30.forward(step_size, self._base_command)
+
+    def run(self) -> None:
+        """
+        Step simulation based on rendering downtime
+
+        """
+        # change to sim running
+        while simulation_app.is_running():
+            self._world.step(render=True)
+            if self._world.is_stopped():
+                self.needs_reset = True
+        return
+
+    def _sub_keyboard_event(self, event, *args, **kwargs) -> bool:
+        """
+        Keyboard subscriber callback to when kit is updated.
+
+        """
+
+        # when a key is pressed for released  the command is adjusted w.r.t the key-mapping
+        if event.type == carb.input.KeyboardEventType.KEY_PRESS:
+            # on pressing, the command is incremented
+            if event.input.name in self._input_keyboard_mapping:
+                self._base_command += np.array(self._input_keyboard_mapping[event.input.name])
+
+        elif event.type == carb.input.KeyboardEventType.KEY_RELEASE:
+            # on release, the command is decremented
+            if event.input.name in self._input_keyboard_mapping:
+                self._base_command -= np.array(self._input_keyboard_mapping[event.input.name])
+        return True
 
 
-# spawn world
-my_world = World(stage_units_in_meters=1.0, physics_dt=1 / 500, rendering_dt=1 / 50)
-assets_root_path = get_assets_root_path()
-if assets_root_path is None:
-    carb.log_error("Could not find Isaac Sim assets folder")
+def main():
+    """
+    Parse arguments and instantiate the X30 runner
 
-# spawn warehouse scene
-prim = define_prim("/World/Ground", "Xform")
-asset_path = assets_root_path + "/Isaac/Environments/Grid/default_environment.usd"
-prim.GetReferences().AddReference(asset_path)
+    """
+    physics_dt = 1 / 500.0
+    render_dt = 1 / 50.0
 
-# spawn robot
-x30 = X30FlatTerrainPolicy(
-    prim_path="/World/X30",
-    name="X30",
-    position=np.array([0, 0, 0.8]),
-)
-my_world.reset()
-my_world.add_physics_callback("physics_step", callback_fn=on_physics_step)
+    runner = X30_runner(physics_dt=physics_dt, render_dt=render_dt)
+    simulation_app.update()
+    runner._world.reset()
+    simulation_app.update()
+    runner.setup()
+    simulation_app.update()
+    runner.run()
+    simulation_app.close()
 
-# robot command
-base_command = np.zeros(3)
 
-i = 0
-while simulation_app.is_running():
-    my_world.step(render=True)
-    if my_world.is_stopped():
-        reset_needed = True
-    if my_world.is_playing():
-        if i >= 0 and i < 80:
-            # forward
-            base_command = np.array([2, 0, 0])
-        elif i >= 80 and i < 130:
-            # rotate
-            base_command = np.array([1, 0, 2])
-        elif i >= 130 and i < 200:
-            # side ways
-            base_command = np.array([0, 1, 0])
-        elif i == 200:
-            i = 0
-        i += 1
-
-simulation_app.close()
+if __name__ == "__main__":
+    main()
