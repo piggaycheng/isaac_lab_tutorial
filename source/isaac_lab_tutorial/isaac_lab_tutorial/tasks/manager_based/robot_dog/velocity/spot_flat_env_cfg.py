@@ -306,18 +306,17 @@ class X30FlatEnvCfg(LocomotionVelocityRoughEnvCfg):
         self.scene.contact_forces.update_period = self.sim.dt
 
         # switch robot to X30
-        from dataclasses import replace
-        self.scene.robot = replace(X30_CFG, prim_path="{ENV_REGEX_NS}/Robot")
+        self.scene.robot = X30_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
 
         # disable height scanner
-        # self.scene.height_scanner = None
+        self.scene.height_scanner = None
 
         # change terrain to flat
         self.scene.terrain.terrain_type = "plane"
         self.scene.terrain.terrain_generator = None
 
         # no terrain curriculum
-        # self.curriculum.terrain_levels = None
+        self.curriculum.terrain_levels = None
 
 
 @configclass
@@ -332,5 +331,5 @@ class X30FlatEnvCfg_PLAY(X30FlatEnvCfg):
         self.scene.num_envs = 50
         self.scene.env_spacing = 2.5
         self.observations.policy.enable_corruption = False
-        # self.events.base_external_force_torque = None
-        # self.events.push_robot = None
+        self.events.base_external_force_torque = None
+        self.events.push_robot = None
