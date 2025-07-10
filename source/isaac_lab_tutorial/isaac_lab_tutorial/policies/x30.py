@@ -28,6 +28,7 @@ class X30FlatTerrainPolicy(PolicyController):
         usd_path: Optional[str] = None,
         position: Optional[np.ndarray] = None,
         orientation: Optional[np.ndarray] = None,
+        folder_path: Optional[str] = None,
     ) -> None:
         """
         Initialize robot and load RL policy.
@@ -48,8 +49,8 @@ class X30FlatTerrainPolicy(PolicyController):
         super().__init__(name, prim_path, root_path, usd_path, position, orientation)
 
         self.load_policy(
-            "C:/Users/yucheng/Documents/code/isaac_lab_tutorial/logs/rsl_rl/x30_flat/2025-07-02_16-58-46/exported/policy.pt",
-            "C:/Users/yucheng/Documents/code/isaac_lab_tutorial/logs/rsl_rl/x30_flat/2025-07-02_16-58-46/params/env.yaml",
+            f"{folder_path}/exported/policy.pt",
+            f"{folder_path}/params/env.yaml",
         )
         self._action_scale = 0.2
         self._previous_action = np.zeros(12)

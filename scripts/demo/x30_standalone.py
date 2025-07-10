@@ -23,7 +23,7 @@ from isaac_lab_tutorial.policies.x30 import X30FlatTerrainPolicy
 
 
 class X30_runner(object):
-    def __init__(self, physics_dt, render_dt) -> None:
+    def __init__(self, physics_dt, render_dt, folder_path) -> None:
         """
         creates the simulation world with preset physics_dt and render_dt and creates an X30 robot inside the warehouse
 
@@ -48,6 +48,7 @@ class X30_runner(object):
             prim_path="/World/X30",
             name="X30",
             position=np.array([0, 0, 0.8]),
+            folder_path=folder_path,
         )
 
         self._base_command = np.zeros(3)
@@ -138,10 +139,19 @@ def main():
     Parse arguments and instantiate the X30 runner
 
     """
+    import argparse
+
+    parser = argparse.ArgumentParser(description="X30 Standalone Demo")
+    parser.add_argument("--training_folder", type=str, default=None, help="Path to folder contains exported and params")
+    args = parser.parse_args()
+
+    if args.training_folder is None:
+        raise ValueError("The argument --training_folder must be provided and cannot be None.")
+
     physics_dt = 1 / 500.0
     render_dt = 1 / 50.0
 
-    runner = X30_runner(physics_dt=physics_dt, render_dt=render_dt)
+    runner = X30_runner(physics_dt=physics_dt, render_dt=render_dt, folder_path=args.training_folder)
     simulation_app.update()
     runner._world.reset()
     simulation_app.update()
