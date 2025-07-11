@@ -16,7 +16,7 @@ from isaaclab.assets.articulation import ArticulationCfg
 # Configuration
 ##
 
-USD_FILE_PATH = "C:/Users/yucheng/Documents/omniverse/X30/X30/X30.usd"
+USD_FILE_PATH = "C:/Users/yucheng/Documents/omniverse/X30/X30.usd"
 
 
 X30_CFG = ArticulationCfg(
