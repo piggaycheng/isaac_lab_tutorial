@@ -128,6 +128,9 @@ class ObservationsCfg:
 class Go2FlatEnvCfg(UnitreeGo2FlatEnvCfg):
     """Configuration for Go2 robot locomotion environment."""
 
+    # Scene settings
+    scene: MySceneCfg = MySceneCfg(num_envs=4096, env_spacing=2.5)
+
     # Basic settings
     observations: ObservationsCfg = ObservationsCfg()
 
