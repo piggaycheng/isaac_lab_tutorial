@@ -44,7 +44,7 @@ class X30FlatTerrainPolicy(PolicyController):
         """
 
         if usd_path is None:
-            usd_path = "C:/Users/yucheng/Documents/omniverse/X30/X30/X30.usd"
+            usd_path = "C:/Users/yucheng/Documents/omniverse/X30/X30.usd"
 
         super().__init__(name, prim_path, root_path, usd_path, position, orientation)
 
