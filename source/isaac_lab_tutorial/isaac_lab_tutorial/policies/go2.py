@@ -16,6 +16,14 @@ from isaacsim.core.utils.rotations import quat_to_rot_matrix
 from isaacsim.core.utils.types import ArticulationAction
 from isaacsim.robot.policy.examples.controllers import PolicyController
 from isaacsim.storage.native import get_assets_root_path
+from isaacsim.sensors.physics import IMUSensor
+
+
+def normalize_np(x: np.ndarray, eps: float = 1e-9) -> np.ndarray:
+    """Normalizes a given input numpy array to unit length."""
+    norm = np.linalg.norm(x, axis=-1, keepdims=True)
+    norm = np.clip(norm, eps, None)
+    return x / norm
 
 
 class Go2FlatTerrainPolicy(PolicyController):
@@ -57,6 +65,16 @@ class Go2FlatTerrainPolicy(PolicyController):
         self._action_scale = 0.2
         self._previous_action = np.zeros(12)
         self._policy_counter = 0
+        self.imu_sensor = IMUSensor(
+            prim_path="/World/go2/base/Imu",
+            name="imu",
+            frequency=60,
+            translation=np.array([0, 0, 0]),
+            orientation=np.array([1, 0, 0, 0]),
+            linear_acceleration_filter_size=10,
+            angular_velocity_filter_size=10,
+            orientation_filter_size=10,
+        )
 
     def _compute_observation(self, command):
         """
@@ -69,6 +87,8 @@ class Go2FlatTerrainPolicy(PolicyController):
         np.ndarray -- The observation vector.
 
         """
+        imu_value = self.imu_sensor.get_current_frame()
+
         lin_vel_I = self.robot.get_linear_velocity()
         ang_vel_I = self.robot.get_angular_velocity()
         pos_IB, q_IB = self.robot.get_world_pose()
@@ -83,9 +103,9 @@ class Go2FlatTerrainPolicy(PolicyController):
         # Base lin vel
         obs[:3] = lin_vel_b
         # Base ang vel
-        obs[3:6] = ang_vel_b
+        obs[3:6] = imu_value.get('ang_vel')
         # Gravity
-        obs[6:9] = gravity_b
+        obs[6:9] = normalize_np(imu_value.get('lin_acc', [0, 0, 9.8]) * -1.0)
         # Command
         obs[9:12] = command
         # Joint states
