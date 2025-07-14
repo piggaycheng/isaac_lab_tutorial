@@ -8,4 +8,4 @@ Robot dog locomotion environments.
 """
 
 # Import velocity-based environments
-from .velocity import *  # noqa: F401, F403
+from .x30 import *  # noqa: F401, F403
