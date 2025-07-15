@@ -105,7 +105,7 @@ class Go2FlatTerrainPolicy(PolicyController):
         # Base ang vel
         obs[3:6] = imu_value.get('ang_vel')
         # Gravity
-        obs[6:9] = normalize_np(imu_value.get('lin_acc', [0, 0, 9.8]) * -1.0)
+        obs[6:9] = imu_value.get('lin_acc', [0, 0, 9.8])
         # Command
         obs[9:12] = command
         # Joint states
