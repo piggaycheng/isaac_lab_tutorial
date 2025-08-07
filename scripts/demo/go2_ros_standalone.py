@@ -116,7 +116,8 @@ class Go2_runner(object):
             self.ros_node.action = None
         else:
             rclpy.spin_once(self.ros_node, timeout_sec=0)
-            self._go2.forward(step_size, self._base_command, self.ros_node.publish_obs, self.ros_node.action)
+            self._go2.forward(step_size, self._base_command, self.ros_node.action)
+            self.ros_node.publish_obs(self._go2.obs)
 
     def run(self) -> None:
         """

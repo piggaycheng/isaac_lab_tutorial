@@ -119,7 +119,7 @@ class Go2FlatTerrainPolicy(PolicyController):
 
         return obs
 
-    def forward(self, dt, command, publish_fn=None, action=None):
+    def forward(self, dt, command, action=None):
         """
         Compute the desired torques and apply them to the articulation
 
@@ -131,8 +131,6 @@ class Go2FlatTerrainPolicy(PolicyController):
         if self._policy_counter % self._decimation == 0:
             obs = self._compute_observation(command)
             self._obs = obs
-            if publish_fn is not None:
-                publish_fn(obs)
             if action is not None:
                 self.action = action
             else:
