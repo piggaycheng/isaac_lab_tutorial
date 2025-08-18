@@ -17,6 +17,7 @@ from isaacsim.core.utils.types import ArticulationAction
 from isaacsim.robot.policy.examples.controllers import PolicyController
 from isaacsim.storage.native import get_assets_root_path
 from isaacsim.sensors.physics import IMUSensor
+import torch
 
 
 def normalize_np(x: np.ndarray, eps: float = 1e-9) -> np.ndarray:
@@ -76,6 +77,7 @@ class Go2FlatTerrainPolicy(PolicyController):
             orientation_filter_size=10,
         )
         self._obs = None
+        self._rnn_state = None
 
     def _compute_observation(self, command):
         """
@@ -134,7 +136,7 @@ class Go2FlatTerrainPolicy(PolicyController):
             if action is not None:
                 self.action = action
             else:
-                self.action = self._compute_action(obs)
+                self.action = self._compute_action_rnn(obs)
             self._previous_action = self.action.copy()
 
         action = ArticulationAction(joint_positions=self.default_pos + (self.action * self._action_scale))
@@ -145,3 +147,59 @@ class Go2FlatTerrainPolicy(PolicyController):
     @property
     def obs(self):
         return self._obs
+
+    def _init_gru_state(self, batch_size: int = 1):
+        """
+        Initialize zero GRU hidden state h on the same device as the policy.
+        Tries to infer sizes from the policy; falls back to (num_layers=1, hidden_size=256).
+        """
+        device = next(self.policy.parameters()).device if hasattr(self.policy, "parameters") else torch.device("cpu")
+        hidden_size = getattr(self.policy, "rnn_hidden_dim", 128)
+        num_layers = getattr(self.policy, "rnn_num_layers", 1)
+        h = torch.zeros(num_layers, batch_size, hidden_size, device=device)
+        return h
+
+    def _compute_action_rnn(self, obs: np.ndarray):
+        """
+        GRU 版本：輸入 obs, 直接儲存 hidden_state 到 self._rnn_state, 僅回傳 action。
+        優化為使用GPU並保持tensor在GPU上。
+        """
+        with torch.no_grad():
+            # 確保使用GPU（如果可用）
+            device = next(self.policy.parameters()).device if hasattr(self.policy, "parameters") else torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+            # 直接在GPU上創建tensor，避免CPU->GPU傳輸
+            obs_t = torch.from_numpy(obs).float().unsqueeze(0).to(device, non_blocking=True)
+
+            # 初始化/轉換 hidden state，保持在GPU上
+            if self._rnn_state is None:
+                h_t = self._init_gru_state(batch_size=1)
+            else:
+                # 如果_rnn_state是numpy array，轉換為GPU tensor
+                if isinstance(self._rnn_state, np.ndarray):
+                    h_t = torch.from_numpy(self._rnn_state).float().to(device, non_blocking=True)
+                else:
+                    # 如果已經是tensor，確保在正確設備上
+                    h_t = self._rnn_state.to(device, non_blocking=True)
+
+            # 嘗試常見介面
+            try:
+                # 介面1：policy(obs, h) -> (action, next_h)
+                action_t, next_h_t = self.policy(obs_t, h_t)
+            except TypeError:
+                # 介面2（RL-Games 風格）：policy.act(dict) -> dict
+                out = self.policy.act({"obs": obs_t, "rnn_states": h_t})
+                action_t = out["actions"]
+                next_h_t = out.get("rnn_states", h_t)
+            except Exception:
+                # 介面3：沒有 RNN 參數，僅回傳 action
+                action_t = self.policy(obs_t)
+                next_h_t = h_t  # 沒更新就沿用
+
+            # 直接儲存 hidden_state 到實例變數
+            self._rnn_state = next_h_t  # 保持為GPU tensor
+
+            # 只在需要返回時才移到CPU
+            action = action_t.squeeze(0).cpu().numpy()
+
+        return action
