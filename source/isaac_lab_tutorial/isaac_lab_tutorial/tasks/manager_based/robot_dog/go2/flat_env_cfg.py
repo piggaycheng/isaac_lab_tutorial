@@ -146,3 +146,22 @@ class Go2FlatEnvCfg_PLAY(UnitreeGo2FlatEnvCfg_PLAY):
         """Post initialization for play configuration."""
         # post init of parent
         super().__post_init__()
+
+
+@configclass
+class Go2RecurrentFlatEnvCfg_PLAY(Go2FlatEnvCfg):
+    """Configuration for Go2 robot locomotion environment for play/evaluation."""
+
+    def __post_init__(self):
+        """Post initialization for play configuration."""
+        # post init of parent
+        super().__post_init__()
+
+        # make a smaller scene for play
+        self.scene.num_envs = 10
+        self.scene.env_spacing = 2.5
+        # disable randomization for play
+        self.observations.policy.enable_corruption = False
+        # remove random pushing event
+        self.events.base_external_force_torque = None
+        self.events.push_robot = None
