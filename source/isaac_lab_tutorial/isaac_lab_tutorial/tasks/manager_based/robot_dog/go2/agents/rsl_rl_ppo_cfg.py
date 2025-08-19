@@ -65,3 +65,11 @@ class Go2FlatRecurrentPPORunnerCfg(Go2FlatPPORunnerCfg):
             rnn_hidden_dim=128,
             rnn_num_layers=1,
         )
+
+
+@configclass
+class Go2FlatRecurrentPPODelayRunnerCfg(Go2FlatRecurrentPPORunnerCfg):
+    def __post_init__(self):
+        super().__post_init__()
+
+        self.experiment_name = "go2_flat_recurrent_delay"
