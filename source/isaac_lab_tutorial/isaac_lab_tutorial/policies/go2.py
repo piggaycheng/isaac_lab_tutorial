@@ -128,14 +128,13 @@ class Go2FlatTerrainPolicy(PolicyController):
         command (np.ndarray) -- the robot command (v_x, v_y, w_z)
 
         """
-        if self._policy_counter % self._decimation == 0:
-            obs = self._compute_observation(command)
-            self._obs = obs
-            if action is not None:
-                self.action = action
-            else:
-                self.action = self._compute_action(obs)
-            self._previous_action = self.action.copy()
+        obs = self._compute_observation(command)
+        self._obs = obs
+        if action is not None:
+            self.action = action
+        elif action is None and self._policy_counter % self._decimation == 0:
+            self.action = self._compute_action(obs)
+        self._previous_action = self.action.copy()
 
         action = ArticulationAction(joint_positions=self.default_pos + (self.action * self._action_scale))
         self.robot.apply_action(action)
