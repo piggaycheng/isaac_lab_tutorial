@@ -94,8 +94,8 @@ def main():
     # create isaac environment
     env = gym.make(args_cli.task, cfg=env_cfg, render_mode="rgb_array" if args_cli.video else None)
 
-    env = ObservationDelayWrapper(env, delay_steps=(1, 5), auto_reset_on_step=True, seed=env_cfg.seed)
-    env = ActionDelayWrapper(env, delay_steps=(1, 5), initial_action=0.0, auto_reset_on_step=True, seed=env_cfg.seed)
+    env = ObservationDelayWrapper(env, delay_steps=(1, 2), auto_reset_on_step=True, seed=env_cfg.seed)
+    env = ActionDelayWrapper(env, delay_steps=(1, 2), initial_action=0.0, auto_reset_on_step=True, seed=env_cfg.seed)
 
     # convert to single-agent instance if required by the RL algorithm
     if isinstance(env.unwrapped, DirectMARLEnv):
