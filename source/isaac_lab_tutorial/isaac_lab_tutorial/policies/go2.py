@@ -75,6 +75,7 @@ class Go2FlatTerrainPolicy(PolicyController):
             angular_velocity_filter_size=10,
             orientation_filter_size=10,
         )
+        self._obs = None
 
     def _compute_observation(self, command):
         """
@@ -103,9 +104,9 @@ class Go2FlatTerrainPolicy(PolicyController):
         # Base lin vel
         obs[:3] = lin_vel_b
         # Base ang vel
-        obs[3:6] = imu_value.get('ang_vel')
+        obs[3:6] = ang_vel_b
         # Gravity
-        obs[6:9] = imu_value.get('lin_acc', [0, 0, 9.8])
+        obs[6:9] = gravity_b
         # Command
         obs[9:12] = command
         # Joint states
@@ -118,7 +119,7 @@ class Go2FlatTerrainPolicy(PolicyController):
 
         return obs
 
-    def forward(self, dt, command):
+    def forward(self, dt, command, action=None):
         """
         Compute the desired torques and apply them to the articulation
 
@@ -127,12 +128,19 @@ class Go2FlatTerrainPolicy(PolicyController):
         command (np.ndarray) -- the robot command (v_x, v_y, w_z)
 
         """
-        if self._policy_counter % self._decimation == 0:
-            obs = self._compute_observation(command)
+        obs = self._compute_observation(command)
+        self._obs = obs
+        if action is not None:
+            self.action = action
+        elif action is None and self._policy_counter % self._decimation == 0:
             self.action = self._compute_action(obs)
-            self._previous_action = self.action.copy()
+        self._previous_action = self.action.copy()
 
         action = ArticulationAction(joint_positions=self.default_pos + (self.action * self._action_scale))
         self.robot.apply_action(action)
 
         self._policy_counter += 1
+
+    @property
+    def obs(self):
+        return self._obs
