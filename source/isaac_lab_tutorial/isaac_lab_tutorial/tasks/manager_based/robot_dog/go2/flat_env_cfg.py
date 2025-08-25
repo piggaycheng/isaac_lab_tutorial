@@ -250,7 +250,7 @@ class Go2FlatRecurrentDelayEnvCfg(Go2FlatEnvCfg):
 
 
 @configclass
-class Go2FlatSpotEnvRecurrentDelayCfg(SpotFlatEnvCfg):
+class Go2FlatSpotEnvCfg(SpotFlatEnvCfg):
     def __post_init__(self):
         super().__post_init__()
 
@@ -286,7 +286,7 @@ class Go2FlatSpotEnvRecurrentDelayCfg(SpotFlatEnvCfg):
 
 
 @configclass
-class Go2FlatSpotEnvRecurrentDelayCfg_Play(Go2FlatSpotEnvRecurrentDelayCfg):
+class Go2FlatSpotEnvCfg_Play(Go2FlatSpotEnvCfg):
     def __post_init__(self):
         super().__post_init__()
         # make a smaller scene for play

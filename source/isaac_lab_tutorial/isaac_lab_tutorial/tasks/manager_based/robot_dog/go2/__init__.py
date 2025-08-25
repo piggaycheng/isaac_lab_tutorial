@@ -104,7 +104,7 @@ gym.register(
     entry_point="isaaclab.envs:ManagerBasedRLEnv",
     disable_env_checker=True,
     kwargs={
-        "env_cfg_entry_point": f"{__name__}.flat_env_cfg:Go2FlatSpotEnvRecurrentDelayCfg",
+        "env_cfg_entry_point": f"{__name__}.flat_env_cfg:Go2FlatSpotEnvCfg",
         "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:Go2FlatSpotRecurrentPPODelayRunnerCfg",
     },
 )
@@ -114,7 +114,27 @@ gym.register(
     entry_point="isaaclab.envs:ManagerBasedRLEnv",
     disable_env_checker=True,
     kwargs={
-        "env_cfg_entry_point": f"{__name__}.flat_env_cfg:Go2FlatSpotEnvRecurrentDelayCfg_Play",
+        "env_cfg_entry_point": f"{__name__}.flat_env_cfg:Go2FlatSpotEnvCfg_Play",
         "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:Go2FlatSpotRecurrentPPODelayRunnerCfg",
+    },
+)
+
+gym.register(
+    id="Isaac-Go2-Flat-Spot-Delay-v0",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.flat_env_cfg:Go2FlatSpotEnvCfg",
+        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:Go2FlatSpotPPODelayRunnerCfg",
+    },
+)
+
+gym.register(
+    id="Isaac-Go2-Flat-Spot-Delay-Play-v0",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.flat_env_cfg:Go2FlatSpotEnvCfg_Play",
+        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:Go2FlatSpotPPODelayRunnerCfg",
     },
 )
