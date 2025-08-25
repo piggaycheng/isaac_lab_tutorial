@@ -6,6 +6,7 @@
 from isaaclab.utils import configclass
 
 from isaaclab_rl.rsl_rl import RslRlOnPolicyRunnerCfg, RslRlPpoActorCriticCfg, RslRlPpoAlgorithmCfg, RslRlPpoActorCriticRecurrentCfg
+from isaaclab_tasks.manager_based.locomotion.velocity.config.spot.agents.rsl_rl_ppo_cfg import SpotFlatPPORunnerCfg
 
 
 @configclass
@@ -73,3 +74,19 @@ class Go2FlatRecurrentPPODelayRunnerCfg(Go2FlatRecurrentPPORunnerCfg):
         super().__post_init__()
 
         self.experiment_name = "go2_flat_recurrent_delay"
+
+
+@configclass
+class Go2FlatSpotRecurrentPPODelayRunnerCfg(SpotFlatPPORunnerCfg):
+
+    experiment_name = "go2_flat_spot_recurrent_delay"
+
+    policy = RslRlPpoActorCriticRecurrentCfg(
+        init_noise_std=1.0,
+        actor_hidden_dims=[512, 256, 128],
+        critic_hidden_dims=[512, 256, 128],
+        activation="elu",
+        rnn_type="gru",
+        rnn_hidden_dim=128,
+        rnn_num_layers=1,
+    )
