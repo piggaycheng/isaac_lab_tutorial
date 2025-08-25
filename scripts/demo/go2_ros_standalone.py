@@ -241,7 +241,7 @@ def main():
 
     rclpy.init()
 
-    physics_dt = 1 / 200.0
+    physics_dt = 1 / 500.0
     render_dt = 1 / 50.0
     runner = Go2_runner(physics_dt=physics_dt, render_dt=render_dt, folder_path=args.training_folder)
 
