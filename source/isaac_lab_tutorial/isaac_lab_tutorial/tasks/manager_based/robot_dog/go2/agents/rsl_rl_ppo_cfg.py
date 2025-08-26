@@ -102,3 +102,19 @@ class Go2FlatSpotPPODelayRunnerCfg(SpotFlatPPORunnerCfg):
 class Go2FlatSpotPPORunnerCfg(SpotFlatPPORunnerCfg):
 
     experiment_name = "go2_flat_spot"
+
+
+@configclass
+class Go2FlatSpotRecurrentPPORunnerCfg(SpotFlatPPORunnerCfg):
+
+    experiment_name = "go2_flat_spot_recurrent"
+
+    policy = RslRlPpoActorCriticRecurrentCfg(
+        init_noise_std=1.0,
+        actor_hidden_dims=[512, 256, 128],
+        critic_hidden_dims=[512, 256, 128],
+        activation="elu",
+        rnn_type="gru",
+        rnn_hidden_dim=128,
+        rnn_num_layers=1,
+    )
