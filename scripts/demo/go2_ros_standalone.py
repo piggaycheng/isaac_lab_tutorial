@@ -60,6 +60,7 @@ class Go2_runner(object):
             name="go2",
             position=np.array([0, 0, 0.8]),
             folder_path=folder_path,
+            action_scale=0.2
         )
 
         self._base_command = np.zeros(3)
