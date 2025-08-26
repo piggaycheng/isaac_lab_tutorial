@@ -38,7 +38,7 @@ class Go2FlatTerrainPolicy(PolicyController):
         position: Optional[np.ndarray] = None,
         orientation: Optional[np.ndarray] = None,
         folder_path: Optional[str] = None,
-        action_scale: float = 0.5,
+        action_scale: float = 0.25,
     ) -> None:
         """
         Initialize robot and load RL policy.
