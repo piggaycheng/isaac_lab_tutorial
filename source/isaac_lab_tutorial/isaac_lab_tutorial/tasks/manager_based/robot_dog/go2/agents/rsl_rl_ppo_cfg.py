@@ -96,3 +96,9 @@ class Go2FlatSpotRecurrentPPODelayRunnerCfg(SpotFlatPPORunnerCfg):
 class Go2FlatSpotPPODelayRunnerCfg(SpotFlatPPORunnerCfg):
 
     experiment_name = "go2_flat_spot_delay"
+
+
+@configclass
+class Go2FlatSpotPPORunnerCfg(SpotFlatPPORunnerCfg):
+
+    experiment_name = "go2_flat_spot"
