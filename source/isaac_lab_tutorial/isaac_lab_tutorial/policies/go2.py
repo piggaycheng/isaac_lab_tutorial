@@ -38,6 +38,7 @@ class Go2FlatTerrainPolicy(PolicyController):
         position: Optional[np.ndarray] = None,
         orientation: Optional[np.ndarray] = None,
         folder_path: Optional[str] = None,
+        action_scale: float = 0.5,
     ) -> None:
         """
         Initialize robot and load RL policy.
@@ -62,7 +63,7 @@ class Go2FlatTerrainPolicy(PolicyController):
             f"{folder_path}/exported/policy.pt",
             f"{folder_path}/params/env.yaml",
         )
-        self._action_scale = 0.2
+        self._action_scale = action_scale
         self._previous_action = np.zeros(12)
         self._policy_counter = 0
         self.imu_sensor = IMUSensor(
