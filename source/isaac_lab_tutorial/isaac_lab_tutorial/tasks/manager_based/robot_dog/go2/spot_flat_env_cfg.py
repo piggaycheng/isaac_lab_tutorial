@@ -50,3 +50,11 @@ class Go2FlatSpotEnvCfg_Play(Go2FlatSpotEnvCfg):
         # make a smaller scene for play
         self.scene.num_envs = 50
         self.scene.env_spacing = 2.5
+
+
+@configclass
+class Go2FlatSpotEnvCfg_v1(Go2FlatSpotEnvCfg):
+    def __post_init__(self):
+        super().__post_init__()
+
+        self.rewards.air_time_variance.weight = -5.0
