@@ -1,6 +1,7 @@
 import math
 
 from isaaclab.utils import configclass
+from isaaclab.envs import ViewerCfg
 
 import isaaclab_tasks.manager_based.locomotion.velocity.mdp as mdp
 from isaaclab_tasks.manager_based.locomotion.velocity.config.spot.flat_env_cfg import SpotFlatEnvCfg
@@ -41,6 +42,8 @@ class Go2FlatSpotEnvCfg(SpotFlatEnvCfg):
                 lin_vel_x=(-1.0, 1.0), lin_vel_y=(-1.0, 1.0), ang_vel_z=(-1.0, 1.0), heading=(-math.pi, math.pi)
             ),
         )
+
+        self.viewer = ViewerCfg(eye=(10, 10, 10), origin_type="world", env_index=0, asset_name="robot")
 
 
 @configclass
