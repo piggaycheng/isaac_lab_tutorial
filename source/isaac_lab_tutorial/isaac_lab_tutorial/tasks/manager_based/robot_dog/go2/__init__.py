@@ -99,6 +99,9 @@ gym.register(
     },
 )
 
+
+# ------------------------spot env-----------------------------
+
 gym.register(
     id="Isaac-Go2-Flat-Spot-Recurrent-Delay-v0",
     entry_point="isaaclab.envs:ManagerBasedRLEnv",
