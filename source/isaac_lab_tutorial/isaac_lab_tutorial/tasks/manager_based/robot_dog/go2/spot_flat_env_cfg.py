@@ -61,3 +61,5 @@ class Go2FlatSpotEnvCfg_v1(Go2FlatSpotEnvCfg):
         super().__post_init__()
 
         self.rewards.air_time_variance.weight = -5.0
+        self.rewards.foot_clearance.weight = 2.0
+        self.rewards.joint_pos.params["stand_still_scale"] = 15.0
