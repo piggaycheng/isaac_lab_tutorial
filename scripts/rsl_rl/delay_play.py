@@ -29,6 +29,16 @@ parser.add_argument(
     help="Use the pre-trained checkpoint from Nucleus.",
 )
 parser.add_argument("--real-time", action="store_true", default=False, help="Run in real-time, if possible.")
+parser.add_argument(
+    "--delay_steps",
+    type=int,
+    nargs="+",
+    default=None,
+    help=(
+        "Delay steps for both observation and action wrappers. Provide one int (fixed delay) "
+        "or two ints 'MIN MAX' (uniform random integer in range). Default: 1 2."
+    ),
+)
 # append RSL-RL cli arguments
 cli_args.add_rsl_rl_args(parser)
 # append AppLauncher cli args
@@ -47,6 +57,7 @@ simulation_app = app_launcher.app
 import gymnasium as gym
 import os
 import time
+from typing import Any, cast
 import torch
 
 from rsl_rl.runners import OnPolicyRunner
@@ -94,12 +105,26 @@ def main():
     # create isaac environment
     env = gym.make(args_cli.task, cfg=env_cfg, render_mode="rgb_array" if args_cli.video else None)
 
-    env = ObservationDelayWrapper(env, delay_steps=(1, 2), auto_reset_on_step=True, seed=env_cfg.seed)
-    env = ActionDelayWrapper(env, delay_steps=(1, 2), initial_action=0.0, auto_reset_on_step=True, seed=env_cfg.seed)
+    # resolve delay steps from CLI (supports single int or two-int range), mirroring delay_train.py
+    if args_cli.delay_steps is None:
+        delay_steps = (1, 2)
+    else:
+        if len(args_cli.delay_steps) == 1:
+            delay_steps = int(args_cli.delay_steps[0])
+        elif len(args_cli.delay_steps) == 2:
+            delay_steps = (int(args_cli.delay_steps[0]), int(args_cli.delay_steps[1]))
+        else:
+            raise ValueError(
+                f"--delay_steps expects 1 or 2 integers, got: {args_cli.delay_steps}. "
+                "Example: --delay_steps 2 5"
+            )
+
+    env = ObservationDelayWrapper(env, delay_steps=delay_steps, auto_reset_on_step=True, seed=env_cfg.seed)
+    env = ActionDelayWrapper(env, delay_steps=delay_steps, initial_action=0.0, auto_reset_on_step=True, seed=env_cfg.seed)
 
     # convert to single-agent instance if required by the RL algorithm
     if isinstance(env.unwrapped, DirectMARLEnv):
-        env = multi_agent_to_single_agent(env)
+        env = multi_agent_to_single_agent(cast(Any, env))
 
     # wrap for video recording
     if args_cli.video:
@@ -114,11 +139,11 @@ def main():
         env = gym.wrappers.RecordVideo(env, **video_kwargs)
 
     # wrap around environment for rsl-rl
-    env = RslRlVecEnvWrapper(env, clip_actions=agent_cfg.clip_actions)
+    env = RslRlVecEnvWrapper(cast(Any, env), clip_actions=agent_cfg.clip_actions)
 
     print(f"[INFO]: Loading model checkpoint from: {resume_path}")
     # load previously trained model
-    ppo_runner = OnPolicyRunner(env, agent_cfg.to_dict(), log_dir=None, device=agent_cfg.device)
+    ppo_runner = OnPolicyRunner(env, cast(Any, agent_cfg).to_dict(), log_dir=None, device=agent_cfg.device)
     ppo_runner.load(resume_path)
 
     # obtain the trained policy for inference
@@ -128,10 +153,10 @@ def main():
     # we do this in a try-except to maintain backwards compatibility.
     try:
         # version 2.3 onwards
-        policy_nn = ppo_runner.alg.policy
+        policy_nn: Any = ppo_runner.alg.policy  # type: ignore[attr-defined]
     except AttributeError:
         # version 2.2 and below
-        policy_nn = ppo_runner.alg.actor_critic
+        policy_nn = getattr(ppo_runner.alg, "actor_critic")  # type: ignore[attr-defined]
 
     # export policy to onnx/jit
     export_model_dir = os.path.join(os.path.dirname(resume_path), "exported")
