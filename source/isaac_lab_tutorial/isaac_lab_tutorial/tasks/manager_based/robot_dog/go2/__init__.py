@@ -113,7 +113,7 @@ gym.register(
 )
 
 gym.register(
-    id="Isaac-Go2-Flat-Spot-Recurrent-Delay-Play-v0",
+    id="Isaac-Go2-Flat-Spot-Recurrent-Delay-Play",
     entry_point="isaaclab.envs:ManagerBasedRLEnv",
     disable_env_checker=True,
     kwargs={
@@ -133,11 +133,51 @@ gym.register(
 )
 
 gym.register(
-    id="Isaac-Go2-Flat-Spot-Recurrent-Delay-Play-v1",
+    id="Isaac-Go2-Flat-Spot-Recurrent-Delay-v1_1",
     entry_point="isaaclab.envs:ManagerBasedRLEnv",
     disable_env_checker=True,
     kwargs={
-        "env_cfg_entry_point": f"{__name__}.spot_flat_env_cfg:Go2FlatSpotEnvCfg_Play",
+        "env_cfg_entry_point": f"{__name__}.spot_flat_env_cfg:Go2FlatSpotEnvCfg_v1_1",
+        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:Go2FlatSpotRecurrentPPODelayRunnerCfg",
+    },
+)
+
+gym.register(
+    id="Isaac-Go2-Flat-Spot-Recurrent-Delay-v1_2",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.spot_flat_env_cfg:Go2FlatSpotEnvCfg_v1_2",
+        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:Go2FlatSpotRecurrentPPODelayRunnerCfg",
+    },
+)
+
+gym.register(
+    id="Isaac-Go2-Flat-Spot-Recurrent-Delay-v1_3",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.spot_flat_env_cfg:Go2FlatSpotEnvCfg_v1_3",
+        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:Go2FlatSpotRecurrentPPODelayRunnerCfg",
+    },
+)
+
+gym.register(
+    id="Isaac-Go2-Flat-Spot-Recurrent-Delay-v2",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.spot_flat_env_cfg:Go2FlatSpotEnvCfg_v2",
+        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:Go2FlatSpotRecurrentPPODelayRunnerCfg",
+    },
+)
+
+gym.register(
+    id="Isaac-Go2-Flat-Spot-Recurrent-Delay-v2_1",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.spot_flat_env_cfg:Go2FlatSpotEnvCfg_v2_1",
         "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:Go2FlatSpotRecurrentPPODelayRunnerCfg",
     },
 )

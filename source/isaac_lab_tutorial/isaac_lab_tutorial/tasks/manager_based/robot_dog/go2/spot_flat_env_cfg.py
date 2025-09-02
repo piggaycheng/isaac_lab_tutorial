@@ -63,3 +63,48 @@ class Go2FlatSpotEnvCfg_v1(Go2FlatSpotEnvCfg):
         self.rewards.air_time_variance.weight = -5.0
         self.rewards.foot_clearance.weight = 2.0
         self.rewards.joint_pos.params["stand_still_scale"] = 15.0
+
+
+@configclass
+class Go2FlatSpotEnvCfg_v1_1(Go2FlatSpotEnvCfg_v1):
+    def __post_init__(self):
+        super().__post_init__()
+
+        self.rewards.foot_clearance.params["target_height"] = 0.2
+        self.rewards.joint_pos.params["stand_still_scale"] = 25.0
+
+
+@configclass
+class Go2FlatSpotEnvCfg_v1_2(Go2FlatSpotEnvCfg_v1_1):
+    def __post_init__(self):
+        super().__post_init__()
+
+        self.rewards.air_time.params["mode_time"] = 0.5
+
+
+@configclass
+class Go2FlatSpotEnvCfg_v1_3(Go2FlatSpotEnvCfg_v1_2):
+    def __post_init__(self):
+        super().__post_init__()
+
+        self.rewards.joint_pos.params["stand_still_scale"] = 15.0
+
+
+@configclass
+class Go2FlatSpotEnvCfg_v2(Go2FlatSpotEnvCfg_v1):
+    def __post_init__(self):
+        super().__post_init__()
+
+        self.rewards.foot_clearance.weight = 3.0
+        self.rewards.foot_clearance.params["tanh_mult"] = 3.0
+        self.rewards.air_time.params["mode_time"] = 0.5
+
+
+@configclass
+class Go2FlatSpotEnvCfg_v2_1(Go2FlatSpotEnvCfg_v2):
+    def __post_init__(self):
+        super().__post_init__()
+
+        self.rewards.foot_clearance.weight = 2.0
+        self.rewards.foot_clearance.params["tanh_mult"] = 1.5
+        self.rewards.air_time.params["mode_time"] = 0.6
