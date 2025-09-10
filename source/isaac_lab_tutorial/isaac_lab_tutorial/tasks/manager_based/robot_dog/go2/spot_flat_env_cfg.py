@@ -6,6 +6,9 @@ from isaaclab.envs import ViewerCfg
 import isaaclab_tasks.manager_based.locomotion.velocity.mdp as mdp
 from isaaclab_tasks.manager_based.locomotion.velocity.config.spot.flat_env_cfg import SpotFlatEnvCfg
 from isaaclab_assets.robots.unitree import UNITREE_GO2_CFG
+from isaaclab.managers import ObservationTermCfg as ObsTerm
+
+from isaac_lab_tutorial.tasks.manager_based.isaac_lab_tutorial.mdp.observations import delta_time
 
 
 @configclass
@@ -63,6 +66,8 @@ class Go2FlatSpotEnvCfg_v1(Go2FlatSpotEnvCfg):
         self.rewards.air_time_variance.weight = -5.0
         self.rewards.foot_clearance.weight = 2.0
         self.rewards.joint_pos.params["stand_still_scale"] = 15.0
+
+        self.observations.policy.delta_time = ObsTerm(func=delta_time)
 
 
 @configclass

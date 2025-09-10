@@ -275,6 +275,13 @@ class ObservationDelayWrapper(gym.Wrapper):
         self._warm_fill(obs)
 
         delayed = self._collect_delayed()
+        policy_active_terms = self.env.unwrapped.observation_manager.active_terms['policy']
+        obs_term_dim = self.env.unwrapped.observation_manager.group_obs_term_dim['policy']
+        self.delta_time_index = -1
+        for term, dim in zip(policy_active_terms, obs_term_dim):
+            self.delta_time_index += dim[0]
+            if term == "delta_time":
+                break
         if self._dict_mode and isinstance(obs, dict) and self._delay_key is not None and self._delay_key in obs:
             key = self._delay_key
             delayed_like = _to_torch(delayed, obs[key])
@@ -376,6 +383,10 @@ class ObservationDelayWrapper(gym.Wrapper):
                     self._write_obs(i, obs_np[i])
 
         delayed = self._collect_delayed()
+
+        if self.delta_time_index != -1:
+            delayed[:, self.delta_time_index] = self._K * self.env.unwrapped.step_dt
+
         if self._dict_mode:
             key = self._delay_key
             assert key is not None
