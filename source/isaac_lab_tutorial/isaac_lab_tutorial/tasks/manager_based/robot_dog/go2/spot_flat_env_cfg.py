@@ -67,8 +67,6 @@ class Go2FlatSpotEnvCfg_v1(Go2FlatSpotEnvCfg):
         self.rewards.foot_clearance.weight = 2.0
         self.rewards.joint_pos.params["stand_still_scale"] = 15.0
 
-        self.observations.policy.delta_time = ObsTerm(func=delta_time)
-
 
 @configclass
 class Go2FlatSpotEnvCfg_v1_1(Go2FlatSpotEnvCfg_v1):
@@ -113,3 +111,24 @@ class Go2FlatSpotEnvCfg_v2_1(Go2FlatSpotEnvCfg_v2):
         self.rewards.foot_clearance.weight = 2.0
         self.rewards.foot_clearance.params["tanh_mult"] = 1.5
         self.rewards.air_time.params["mode_time"] = 0.6
+
+
+@configclass
+class Go2FlatSpotEnvCfg_v3(Go2FlatSpotEnvCfg):
+    def __post_init__(self):
+        super().__post_init__()
+
+        self.rewards.air_time_variance.weight = -5.0
+        self.rewards.foot_clearance.weight = 2.0
+        self.rewards.joint_pos.params["stand_still_scale"] = 15.0
+
+        self.observations.policy.delta_time = ObsTerm(func=delta_time)
+
+
+@configclass
+class Go2FlatSpotEnvCfg_Play_v3(Go2FlatSpotEnvCfg_v3):
+    def __post_init__(self):
+        super().__post_init__()
+        # make a smaller scene for play
+        self.scene.num_envs = 50
+        self.scene.env_spacing = 2.5
